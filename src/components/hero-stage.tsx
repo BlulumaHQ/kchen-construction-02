@@ -77,7 +77,7 @@ function useCanvas(ref: React.RefObject<HTMLCanvasElement | null>, mode: Canvas,
             let y = y0 + Math.sin(x * 0.006 + t * 3 + i * 0.35) * 14 + Math.sin(x * 0.013 - t * 2 + i) * 6;
             const dx = x - mouse.x, dy = y - mouse.y, d = Math.hypot(dx, dy);
             if (d < 220) y += (dy / (d || 1)) * (220 - d) * 0.35;
-            x === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+            if (x === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
           }
           ctx.stroke();
         }

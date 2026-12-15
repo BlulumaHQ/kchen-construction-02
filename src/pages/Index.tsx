@@ -87,7 +87,8 @@ function HeroContactForm() {
 
 /* ─── Hero (Hero工廠 H03 Kinetic Statement) ─── */
 // fixed overlay header (top bar + nav, ~116px mobile / ~132px desktop) sits on top of the hero
-const HERO_H = "h-[max(540px,min(660px,calc(100svh-120px)))] md:h-[min(76svh,700px)] lg:h-[max(600px,min(80svh,750px,calc(100svh-110px)))]";
+// sizes = Hero工廠 device targets + the transparent header the hero runs under (114px phone / 130px md+)
+const HERO_H = "h-[max(554px,min(674px,calc(100svh-120px)))] md:h-[min(calc(70svh+130px),770px)] lg:h-[max(590px,min(calc(80svh+130px),880px,calc(100svh-64px)))]";
 const GREEN = "hsl(152,80%,48%)";
 // "|" in a hero title marks a deliberate line break (used for Chinese phrase breaks)
 const lines = (s: string) => s.split("|").map((part, i) => <span key={i}>{i > 0 && <br />}{part}</span>);
