@@ -1,6 +1,6 @@
 import { useState, useEffect, useMemo } from "react";
 import { Link } from "react-router-dom";
-import { ArrowRight, Quote } from "lucide-react";
+import { ArrowRight, Phone, Quote } from "lucide-react";
 import { usePageMeta } from "@/hooks/usePageMeta";
 import { useScrollReveal } from "@/hooks/useScrollReveal";
 import HowWeWork from "@/components/HowWeWork";
@@ -20,7 +20,8 @@ import certNHW from "@/assets/cert-national-home-warranty.png";
 import certGVHBA from "@/assets/cert-gvhba-member.png";
 import certGeorgie from "@/assets/cert-georgie-awards.png";
 import { Button } from "@/components/ui/button";
-import { HERO_SLIDE_INTERVAL_MS, nextHeroSlide } from "@/lib/heroMotion";
+import { HERO_STAGE_INTERVAL_MS } from "@/lib/heroMotion";
+import { HeroStage, type HeroSlide } from "@/components/hero-stage";
 import { toast } from "sonner";
 import { useT, useLocalePath } from "@/i18n";
 
@@ -84,6 +85,109 @@ function HeroContactForm() {
   );
 }
 
+/* ─── Hero (Hero工廠 H03 Kinetic Statement) ─── */
+// fixed overlay header (top bar + nav, ~116px mobile / ~132px desktop) sits on top of the hero
+const HERO_H = "h-[max(540px,min(660px,calc(100svh-120px)))] md:h-[min(76svh,700px)] lg:h-[max(600px,min(80svh,750px,calc(100svh-110px)))]";
+const GREEN = "hsl(152,80%,48%)";
+// "|" in a hero title marks a deliberate line break (used for Chinese phrase breaks)
+const lines = (s: string) => s.split("|").map((part, i) => <span key={i}>{i > 0 && <br />}{part}</span>);
+
+function Kinetic({ eyebrow, title, body, cta, main = false, phone = false }: {
+  eyebrow: string;
+  title: React.ReactNode;
+  body: string;
+  cta: { label: string; to: string };
+  main?: boolean;
+  phone?: boolean;
+}) {
+  const t = useT();
+  const H = main ? "h1" : "h2";
+  return (
+    <div className="section-padding flex h-full w-full flex-col justify-end pb-20 pt-32 md:pt-36 lg:justify-center lg:pb-12">
+      <div className="max-w-6xl lg:mx-auto lg:w-full">
+        <div className="lg:max-w-[58%]">
+          <p data-hero-in className="mb-5 text-xs font-semibold uppercase tracking-[0.28em]" style={{ color: GREEN }}>{eyebrow}</p>
+          <H
+            data-hero-title
+            className={`${main ? "text-[clamp(40px,5vw,76px)]" : "text-[clamp(50px,8.4vw,128px)]"} font-semibold leading-[0.95] tracking-[-0.035em] text-primary-foreground text-balance`}
+          >
+            {title}
+          </H>
+          <p data-hero-in className="mt-6 max-w-lg text-base md:text-lg leading-relaxed text-[hsl(var(--primary-foreground)/0.82)]">{body}</p>
+          <div data-hero-in className="mt-8 flex flex-wrap gap-3">
+            <Button asChild className="h-auto px-6 py-3">
+              <Link to={cta.to}>{cta.label} <ArrowRight className="h-4 w-4" /></Link>
+            </Button>
+            {phone && (
+              <a
+                href="tel:+16046182449"
+                className="inline-flex items-center gap-2 rounded border border-[hsl(var(--primary-foreground)/0.45)] px-6 py-3 text-sm font-medium text-primary-foreground transition-colors hover:border-primary-foreground max-sm:hidden"
+              >
+                <Phone className="h-4 w-4" /> {t("home.heroCall")}
+              </a>
+            )}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function HeroSlider() {
+  const t = useT();
+  const lp = useLocalePath();
+  const slides: HeroSlide[] = [
+    {
+      kind: "designed", canvas: "none", reveal: "fade", textFx: "chars",
+      content: (
+        <Kinetic
+          main
+          phone
+          eyebrow={t("home.heroEyebrow")}
+          title={<>{t("home.heroTitle1")}<br /><span style={{ color: GREEN }}>{t("home.heroTitle2")}</span></>}
+          body={t("home.heroSub")}
+          cta={{ label: t("home.heroCta"), to: lp("/projects") }}
+        />
+      ),
+    },
+    {
+      kind: "photo", src: hero1, alt: "Tian Jin Temple at dusk — K. Chen Construction project", reveal: "slices", textFx: "words",
+      content: <Kinetic eyebrow={t("home.s2Eyebrow")} title={lines(t("home.s2Title"))} body={t("home.s2Body")} cta={{ label: t("home.s2Cta"), to: lp("/projects") }} />,
+    },
+    {
+      kind: "photo", src: hero3, alt: "Dunn's Famous restaurant interior — K. Chen Construction project", reveal: "zoom", textFx: "chars",
+      content: <Kinetic eyebrow={t("home.s3Eyebrow")} title={lines(t("home.s3Title"))} body={t("home.s3Body")} cta={{ label: t("home.s3Cta"), to: lp("/services") }} />,
+    },
+    {
+      kind: "photo", src: hero6, alt: "Custom residential kitchen — K. Chen Construction project", reveal: "circle", textFx: "lines",
+      content: <Kinetic eyebrow={t("home.s4Eyebrow")} title={lines(t("home.s4Title"))} body={t("home.s4Body")} cta={{ label: t("home.s4Cta"), to: lp("/contact") }} phone />,
+    },
+  ];
+  return (
+    <>
+      <HeroStage
+        slides={slides}
+        className={`bg-[hsl(150,12%,7%)] ${HERO_H}`}
+        overlay="linear-gradient(180deg, rgba(0,0,0,.6) 0%, rgba(0,0,0,0) 32%), linear-gradient(90deg, rgba(8,12,10,.86) 0%, rgba(8,12,10,.6) 50%, rgba(8,12,10,.35) 100%)"
+        designedBg="linear-gradient(180deg, rgba(0,0,0,.35) 0%, rgba(0,0,0,0) 30%), radial-gradient(90% 120% at 100% 100%, hsl(152,70%,16%) 0%, hsl(150,14%,9%) 55%, hsl(150,12%,6%) 100%)"
+        accent={GREEN}
+        intervalMs={HERO_STAGE_INTERVAL_MS}
+        aside={
+          <div className="section-padding flex h-full items-center pt-28">
+            <div className="mx-auto flex w-full max-w-6xl justify-end">
+              <div className="pointer-events-auto w-full max-w-sm"><HeroContactForm /></div>
+            </div>
+          </div>
+        }
+      />
+      {/* the consultation form sits under the hero on phones and tablets */}
+      <div className="section-padding flex justify-center bg-[hsl(150,12%,7%)] py-10 lg:hidden">
+        <HeroContactForm />
+      </div>
+    </>
+  );
+}
+
 const certs = [
   { src: cert2510, alt: "2-5-10 Year Warranty", className: "h-24 md:h-32" },
   { src: certNHW, alt: "National Home Warranty", className: "h-40 md:h-56" },
@@ -104,13 +208,6 @@ export default function Index() {
   const testimonialRef = useScrollReveal<HTMLElement>();
   const featuredRef = useScrollReveal<HTMLElement>();
 
-  const heroImages = [hero0, hero1, hero2, hero3, hero4, hero5, hero6, hero7, hero8];
-  const [slideIdx, setSlideIdx] = useState(0);
-  useEffect(() => {
-    const id = setInterval(() => setSlideIdx((i) => nextHeroSlide(i, heroImages.length)), HERO_SLIDE_INTERVAL_MS);
-    return () => clearInterval(id);
-  }, [heroImages.length]);
-
   const featuredProjects = useMemo(() => {
     if (projects.length === 0) return [];
     const shuffled = [...projects].sort(() => 0.5 - Math.random());
@@ -119,35 +216,7 @@ export default function Index() {
 
   return (
     <>
-      <section className="home-hero relative flex items-center overflow-hidden">
-        {heroImages.map((img, i) => (
-          <div key={img} className={`hero-slide absolute inset-0 ${i === slideIdx ? "hero-slide-active" : ""}`}>
-            <img src={img} alt="K. Chen Construction project" className="h-full w-full object-cover" />
-          </div>
-        ))}
-        <div className="page-hero-overlay" />
-        <div className="hero-header-shade absolute inset-x-0 top-0" />
-        <div className="hero-content relative z-10 section-padding w-full">
-          <div className="flex flex-col md:flex-row items-center justify-between gap-10 md:gap-16 max-w-6xl mx-auto">
-            <div className="flex-1 max-w-xl">
-              <h1 className="hero-heading text-primary-foreground">
-                {t("home.heroTitle1")}<br />{t("home.heroTitle2")}
-              </h1>
-              <p className="mt-4 text-lg text-[hsl(var(--primary-foreground)/0.85)] max-w-xl">
-                {t("home.heroSub")}
-              </p>
-              <Button asChild className="mt-8 h-auto px-6 py-3"><Link
-                to={lp("/projects")}
-              >
-                {t("home.heroCta")} <ArrowRight className="h-4 w-4" />
-              </Link></Button>
-            </div>
-            <div className="flex-1 flex justify-center md:justify-end w-full md:w-auto">
-              <HeroContactForm />
-            </div>
-          </div>
-        </div>
-      </section>
+      <HeroSlider />
 
       <section ref={introRef} className="section-padding section-major">
         <div className="max-w-3xl mx-auto text-center">
